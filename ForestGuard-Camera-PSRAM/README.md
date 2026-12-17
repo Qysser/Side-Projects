@@ -1,6 +1,6 @@
 # ForestGuard Camera PSRAM — contingency experiment
 
-This side project explores a **temporary fallback** for the Forest Monitor Ground–Air camera when an SD card or working SD interface is unavailable. It is not the preferred permanent image archive and is **not validated flight firmware**.
+This side project explores a **temporary fallback** for the Forest Monitor Ground–Air camera when an SD card or working SD interface is unavailable. It is not the preferred permanent image archive. The operator supplied camera previews after two reported stadium flights on 16 December 2026; the exact firmware revision, original JPEGs, per-image timing, storage budget in flight and automatic sync remain to be verified against logs. See the [illustrated field-trial record](https://github.com/Qysser/Forest-Monitor-Ground-Air/blob/evidence/field-trial-03-2026-12-16/evidence/field-trial-03-2026-12-16/README.md).
 
 The AI Thinker ESP32-CAM OV2640 captures JPEG images into PSRAM while the camera remains powered, even if Wi-Fi is temporarily unavailable. After the camera comes back within Wi-Fi range, the desktop adapter can retrieve each JPEG, validate and save it locally, then acknowledge it so that the ESP32 releases that buffer. A power interruption or ESP32 reset destroys all images not yet transferred. The camera has no direct signal from the flight controller; its timer does not know the exact S1 arrival time.
 
@@ -8,13 +8,13 @@ The AI Thinker ESP32-CAM OV2640 captures JPEG images into PSRAM while the camera
 
 Set `ssid` and `password` to the exact hotspot credentials. **Replace `CHANGE_THIS_LOCAL_KEY` with your own private `cameraKey` before flashing.** The placeholder deliberately blocks all archive routes on port 82. The live preview on port 80 and Serial `S` captures still work with the placeholder, which can hide this mistake until transfer. Do not commit the real key. Changing it later requires reflashing; a reset erases any photos already held in PSRAM.
 
-The current Forest Guard V2 **Live Camera** dialog has no camera archive key field and its **Capture and archive** button does not download the offline PSRAM photographs. Use the separate downloader below for this bench experiment.
+The integrated desktop **1.4.5** candidate has a locally protected camera archive key field, an independent timer and manual/postflight archive sync paths. In the reported field trial the operator used manual sync; automatic postflight recovery is not yet demonstrated. The separate downloader below remains useful for an isolated bench test.
 
 ## Files
 
 - [Camera_Timer_Memory/Camera_Timer_Memory.ino](Camera_Timer_Memory/Camera_Timer_Memory.ino): experimental firmware; uses no SD card or custom flash partition.
 - Other files in `Camera_Timer_Memory/`: camera model and web preview sources required to compile the sketch.
-- [integration/camera_archive.py](integration/camera_archive.py): optional adapter candidate for the Forest Guard desktop branch; it also supports the earlier SD archive endpoint. It imports `camera_capture` and Pillow from that project. **The main app has not adopted it.**
+- [integration/camera_archive.py](integration/camera_archive.py): earlier optional adapter candidate for the Forest Guard desktop branch; it also supports the earlier SD archive endpoint. It imports `camera_capture` and Pillow from that project. The later desktop 1.4.5 integrated the PSRAM transport in `forestguard.py` on a separate development branch, not in this repository's preserved main flight-trial code.
 - [download_psram.py](download_psram.py): standalone, authenticated post-return downloader; prompts for the private key and acknowledges only after validating and saving each JPEG. Requires Pillow.\n- [integration/test_camera_archive.py](integration/test_camera_archive.py): desktop HTTP tests; they are not physical camera tests.
 
 ## Bench check before any flight consideration
